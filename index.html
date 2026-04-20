@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Formulaire – Création de site restaurant</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f5f2ed;
+      --white: #fffefb;
+      --dark: #1c1917;
+      --mid: #44403c;
+      --muted: #a8a29e;
+      --border: #e2ddd7;
+      --accent: #2d6a4f;
+      --accent-light: #40916c;
+      --accent-pale: #d8f3dc;
+      --danger: #c1440e;
+      --radius: 6px;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--dark);
+      min-height: 100vh;
+      padding: 0 0 5rem;
+    }
+
+    /* HEADER */
+    header {
+      background: var(--dark);
+      padding: 3rem 2rem 2.5rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    header::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        45deg,
+        transparent,
+        transparent 24px,
+        rgba(255,255,255,0.025) 24px,
+        rgba(255,255,255,0.025) 25px
+      );
+    }
+    header .badge {
+      display: inline-block;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      font-weight: 600;
+      padding: 0.35rem 1rem;
+      border-radius: 100px;
+      margin-bottom: 1.2rem;
+      position: relative;
+    }
+    header h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(1.8rem, 5vw, 3rem);
+      color: #fff;
+      line-height: 1.15;
+      position: relative;
+    }
+    header h1 em {
+      font-style: italic;
+      color: #86efac;
+    }
+    header p {
+      margin-top: 0.8rem;
+      color: rgba(255,255,255,0.45);
+      font-size: 0.9rem;
+      position: relative;
+    }
+
+    /* PROGRESS */
+    .progress-bar {
+      background: var(--border);
+      height: 3px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      width: 0%;
+      transition: width 0.4s ease;
+    }
+
+    /* CONTAINER */
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 3rem 1.5rem 0;
+    }
+
+    /* SECTION BLOCK */
+    .form-section {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2.2rem 2rem;
+      margin-bottom: 1.5rem;
+    }
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+      margin-bottom: 1.8rem;
+      padding-bottom: 1.2rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .section-num {
+      width: 32px; height: 32px;
+      background: var(--dark);
+      color: #fff;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+    .section-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.15rem;
+      color: var(--dark);
+    }
+    .section-subtitle {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 0.1rem;
+    }
+
+    /* FIELDS */
+    .field { margin-bottom: 1.4rem; }
+    .field:last-child { margin-bottom: 0; }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--mid);
+      margin-bottom: 0.4rem;
+      letter-spacing: 0.01em;
+    }
+    label .required { color: var(--danger); margin-left: 2px; }
+    label .optional {
+      font-weight: 400;
+      color: var(--muted);
+      font-size: 0.75rem;
+      margin-left: 4px;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="tel"],
+    input[type="url"],
+    input[type="number"],
+    textarea,
+    select {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.92rem;
+      color: var(--dark);
+      background: var(--white);
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+      appearance: none;
+    }
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(45,106,79,0.1);
+    }
+    input::placeholder, textarea::placeholder { color: var(--muted); }
+    textarea { resize: vertical; min-height: 90px; line-height: 1.6; }
+    select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23a8a29e' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 1rem center;
+      padding-right: 2.5rem;
+    }
+
+    /* CHECKBOX / RADIO GROUP */
+    .choice-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-top: 0.3rem;
+    }
+    .choice-item {
+      position: relative;
+    }
+    .choice-item input {
+      position: absolute;
+      opacity: 0;
+      width: 0; height: 0;
+    }
+    .choice-item label {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.5rem 1rem;
+      border: 1.5px solid var(--border);
+      border-radius: 100px;
+      cursor: pointer;
+      font-size: 0.83rem;
+      font-weight: 500;
+      color: var(--mid);
+      margin: 0;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .choice-item input:checked + label {
+      background: var(--accent-pale);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .choice-item label:hover { border-color: var(--accent-light); }
+
+    /* COLOR PICKER ROW */
+    .color-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-top: 0.3rem;
+    }
+    .color-opt {
+      position: relative;
+    }
+    .color-opt input { position: absolute; opacity: 0; width: 0; height: 0; }
+    .color-opt label {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 0.9rem;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--mid);
+      margin: 0;
+      transition: all 0.2s;
+    }
+    .color-dot {
+      width: 14px; height: 14px;
+      border-radius: 50%;
+      border: 1px solid rgba(0,0,0,0.1);
+      flex-shrink: 0;
+    }
+    .color-opt input:checked + label {
+      border-color: var(--accent);
+      background: var(--accent-pale);
+      color: var(--accent);
+    }
+
+    /* HINT */
+    .hint {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 0.4rem;
+      line-height: 1.5;
+    }
+
+    /* FILE ZONE */
+    .file-zone {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 1.8rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.83rem;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .file-zone:hover { border-color: var(--accent); background: var(--accent-pale); }
+    .file-zone input { display: none; }
+    .file-zone .icon { font-size: 1.6rem; margin-bottom: 0.5rem; }
+    .file-zone .file-label { color: var(--accent); font-weight: 600; text-decoration: underline; cursor: pointer; }
+    #file-names { margin-top: 0.6rem; font-size: 0.78rem; color: var(--accent); }
+
+    /* SCALE */
+    .scale-row {
+      display: flex;
+      gap: 0.4rem;
+      margin-top: 0.4rem;
+    }
+    .scale-item { flex: 1; }
+    .scale-item input { display: none; }
+    .scale-item label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 40px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin: 0;
+      transition: all 0.2s;
+    }
+    .scale-item input:checked + label {
+      background: var(--dark);
+      border-color: var(--dark);
+      color: #fff;
+    }
+    .scale-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.7rem;
+      color: var(--muted);
+      margin-top: 0.3rem;
+    }
+
+    /* SUBMIT */
+    .submit-area {
+      text-align: center;
+      margin-top: 2.5rem;
+    }
+    .submit-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.7rem;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 1.1rem 3rem;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: background 0.2s, transform 0.2s;
+      box-shadow: 0 4px 16px rgba(45,106,79,0.3);
+    }
+    .submit-btn:hover { background: var(--accent-light); transform: translateY(-2px); }
+    .submit-note {
+      margin-top: 1rem;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    /* SUCCESS */
+    .success-msg {
+      display: none;
+      text-align: center;
+      padding: 3rem 2rem;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-top: 2rem;
+    }
+    .success-msg .success-icon { font-size: 3rem; margin-bottom: 1rem; }
+    .success-msg h2 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.6rem;
+      margin-bottom: 0.5rem;
+    }
+    .success-msg p { color: var(--muted); font-size: 0.9rem; line-height: 1.6; }
+
+    @media (max-width: 600px) {
+      .field-row { grid-template-columns: 1fr; }
+      .form-section { padding: 1.5rem 1.2rem; }
+      header { padding: 2rem 1.2rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="badge">✦ Création de site web</div>
+  <h1>Votre site restaurant,<br/><em>sur mesure</em></h1>
+  <p>Complétez ce formulaire en 5 minutes · Nous nous occupons du reste</p>
+</header>
+
+<div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+
+<div class="container">
+<form id="mainForm" novalidate>
+
+  <!-- 1. INFOS GÉNÉRALES -->
+  <div class="form-section">
+    <div class="section-header">
+      <div class="section-num">1</div>
+      <div>
+        <div class="section-title">Informations générales</div>
+        <div class="section-subtitle">Les bases de votre établissement</div>
+      </div>
+    </div>
+
+    <div class="field-row">
+      <div class="field">
+        <label>Nom du restaurant <span class="required">*</span></label>
+        <input type="text" name="nom_restaurant" placeholder="Ex : Le Bistrot des Arènes" required/>
+      </div>
+      <div class="field">
+        <label>Type de cuisine <span class="required">*</span></label>
+        <select name="type_cuisine" required>
+          <option value="">Choisir…</option>
+          <option>Française traditionnelle</option>
+          <option>Bistrot / Brasserie</option>
+          <option>Italienne</option>
+          <option>Méditerranéenne</option>
+          <option>Asiatique</option>
+          <option>Gastronomique</option>
+          <option>Pizzeria</option>
+          <option>Burger / Street food</option>
+          <option>Végétarienne / Vegan</option>
+          <option>Autre</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Adresse complète <span class="required">*</span></label>
+      <input type="text" name="adresse" placeholder="Ex : 56 Av. Hélène Boucher, 13800 Istres" required/>
+    </div>
+
+    <div class="field-row">
+      <div class="field">
+        <label>Téléphone <span class="required">*</span></label>
+        <input type="tel" name="telephone" placeholder="06 XX XX XX XX" required/>
+      </div>
+      <div class="field">
+        <label>Email de contact <span class="optional">(optionnel)</span></label>
+        <input type="email" name="email" placeholder="contact@monrestaurant.fr"/>
+      </div>
+    </div>
+
+    <div class="field-row">
+      <div class="field">
+        <label>Prix moyen par personne <span class="required">*</span></label>
+        <select name="prix_moyen" required>
+          <option value="">Choisir…</option>
+          <option>Moins de 15 €</option>
+          <option>15 – 25 €</option>
+          <option>25 – 40 €</option>
+          <option>40 – 60 €</option>
+          <option>Plus de 60 €</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Année d'ouverture <span class="optional">(optionnel)</span></label>
+        <input type="number" name="annee" placeholder="Ex : 2018" min="1900" max="2030"/>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. AMBIANCE & STYLE -->
+  <div class="form-section">
+    <div class="section-header">
+      <div class="section-num">2</div>
+      <div>
+        <div class="section-title">Ambiance & style du site</div>
+        <div class="section-subtitle">Pour que le site reflète votre identité</div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Quelle ambiance décrit le mieux votre restaurant ? <span class="required">*</span></label>
+      <div class="choice-group">
+        <div class="choice-item"><input type="radio" name="ambiance" id="a1" value="Chaleureux & convivial"><label for="a1">🤗 Chaleureux & convivial</label></div>
+        <div class="choice-item"><input type="radio" name="ambiance" id="a2" value="Chic & raffiné"><label for="a2">🥂 Chic & raffiné</label></div>
+        <div class="choice-item"><input type="radio" name="ambiance" id="a3" value="Familial & décontracté"><label for="a3">👨‍👩‍👧 Familial & décontracté</label></div>
+        <div class="choice-item"><input type="radio" name="ambiance" id="a4" value="Moderne & tendance"><label for="a4">✨ Moderne & tendance</label></div>
+        <div class="choice-item"><input type="radio" name="ambiance" id="a5" value="Rustique & authentique"><label for="a5">🪵 Rustique & authentique</label></div>
+        <div class="choice-item"><input type="radio" name="ambiance" id="a6" value="Romantique & intimiste"><label for="a6">🕯️ Romantique & intimiste</label></div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Couleurs préférées pour le site <span class="optional">(plusieurs choix possibles)</span></label>
+      <div class="color-row">
+        <div class="color-opt"><input type="checkbox" name="couleur" id="c1" value="Tons chauds (brun, terracotta, or)"><label for="c1"><span class="color-dot" style="background:#b5522a"></span>Chauds</label></div>
+        <div class="color-opt"><input type="checkbox" name="couleur" id="c2" value="Tons sombres (noir, anthracite)"><label for="c2"><span class="color-dot" style="background:#222"></span>Sombres</label></div>
+        <div class="color-opt"><input type="checkbox" name="couleur" id="c3" value="Tons clairs (blanc, crème, beige)"><label for="c3"><span class="color-dot" style="background:#f5f0e6;border:1px solid #ddd"></span>Clairs</label></div>
+        <div class="color-opt"><input type="checkbox" name="couleur" id="c4" value="Tons verts (nature, végétal)"><label for="c4"><span class="color-dot" style="background:#2d6a4f"></span>Verts</label></div>
+        <div class="color-opt"><input type="checkbox" name="couleur" id="c5" value="Tons bleus (mer, frais)"><label for="c5"><span class="color-dot" style="background:#1e6091"></span>Bleus</label></div>
+        <div class="color-opt"><input type="checkbox" name="couleur" id="c6" value="Pas de préférence"><label for="c6">🎨 Pas de préférence</label></div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>En quelques mots, qu'est-ce qui rend votre restaurant unique ? <span class="required">*</span></label>
+      <textarea name="unicite" placeholder="Ex : Notre cuisine du terroir, les produits frais du marché, l'accueil familial, notre terrasse…" required></textarea>
+    </div>
+  </div>
+
+  <!-- 3. CONTENU DU SITE -->
+  <div class="form-section">
+    <div class="section-header">
+      <div class="section-num">3</div>
+      <div>
+        <div class="section-title">Contenu souhaité</div>
+        <div class="section-subtitle">Quelles sections voulez-vous sur votre site ?</div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Sections à inclure <span class="optional">(plusieurs choix possibles)</span></label>
+      <div class="choice-group">
+        <div class="choice-item"><input type="checkbox" name="sections" id="s1" value="Accueil" checked><label for="s1">🏠 Accueil</label></div>
+        <div class="choice-item"><input type="checkbox" name="sections" id="s2" value="À propos" checked><label for="s2">📖 À propos</label></div>
+        <div class="choice-item"><input type="checkbox" name="sections" id="s3" value="Menu / Carte" checked><label for="s3">🍽️ Menu / Carte</label></div>
+        <div class="choice-item"><input type="checkbox" name="sections" id="s4" value="Réservation" checked><label for="s4">📅 Réservation</label></div>
+        <div class="choice-item"><input type="checkbox" name="sections" id="s5" value="Avis clients" checked><label for="s5">⭐ Avis clients</label></div>
+        <div class="choice-item"><input type="checkbox" name="sections" id="s6" value="Galerie photos"><label for="s6">📸 Galerie photos</label></div>
+        <div class="choice-item"><input type="checkbox" name="sections" id="s7" value="Événements & privatisation"><label for="s7">🎉 Événements</label></div>
+        <div class="choice-item"><input type="checkbox" name="sections" id="s8" value="Contact & plan d'accès" checked><label for="s8">📍 Contact & plan</label></div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Mode de réservation souhaité</label>
+      <div class="choice-group">
+        <div class="choice-item"><input type="radio" name="reservation_mode" id="r1" value="Par téléphone uniquement" checked><label for="r1">📞 Téléphone</label></div>
+        <div class="choice-item"><input type="radio" name="reservation_mode" id="r2" value="Formulaire en ligne"><label for="r2">📝 Formulaire en ligne</label></div>
+        <div class="choice-item"><input type="radio" name="reservation_mode" id="r3" value="Les deux"><label for="r3">Les deux</label></div>
+        <div class="choice-item"><input type="radio" name="reservation_mode" id="r4" value="Pas de réservation"><label for="r4">Pas de réservation</label></div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Avez-vous déjà un menu à partager ? <span class="optional">(optionnel)</span></label>
+      <textarea name="menu_contenu" placeholder="Collez ici vos plats, entrées, desserts avec les prix si vous les avez… Ou laissez vide si vous nous l'envoyez plus tard."></textarea>
+      <p class="hint">Vous pouvez aussi envoyer un PDF ou une photo de votre carte plus tard.</p>
+    </div>
+  </div>
+
+  <!-- 4. HORAIRES -->
+  <div class="form-section">
+    <div class="section-header">
+      <div class="section-num">4</div>
+      <div>
+        <div class="section-title">Horaires d'ouverture</div>
+        <div class="section-subtitle">Indiquez vos horaires ou laissez vide</div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Horaires <span class="optional">(optionnel)</span></label>
+      <textarea name="horaires" placeholder="Ex : Mardi – Samedi : 12h–14h30 / 19h–22h30&#10;Dimanche : 12h–15h&#10;Fermé le lundi" style="min-height:80px;"></textarea>
+      <p class="hint">Indiquez aussi vos jours de fermeture.</p>
+    </div>
+
+    <div class="field">
+      <label>Acceptez-vous les groupes / privatisations ?</label>
+      <div class="choice-group">
+        <div class="choice-item"><input type="radio" name="groupes" id="g1" value="Oui"><label for="g1">✅ Oui</label></div>
+        <div class="choice-item"><input type="radio" name="groupes" id="g2" value="Non"><label for="g2">❌ Non</label></div>
+        <div class="choice-item"><input type="radio" name="groupes" id="g3" value="À discuter"><label for="g3">🤔 À discuter</label></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. PHOTOS & RÉFÉRENCES -->
+  <div class="form-section">
+    <div class="section-header">
+      <div class="section-num">5</div>
+      <div>
+        <div class="section-title">Photos & références</div>
+        <div class="section-subtitle">Pour personnaliser votre site au maximum</div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Photos de votre restaurant <span class="optional">(optionnel)</span></label>
+      <div class="file-zone" onclick="document.getElementById('fileInput').click()">
+        <input type="file" id="fileInput" name="photos" multiple accept="image/*" onchange="updateFileNames(this)"/>
+        <div class="icon">📷</div>
+        <p>Glissez vos photos ici ou <span class="file-label">parcourez vos fichiers</span></p>
+        <p style="font-size:0.72rem;margin-top:0.3rem;">JPG, PNG · Salle, terrasse, plats, façade…</p>
+        <div id="file-names"></div>
+      </div>
+      <p class="hint">Pas de photos ? Pas de problème — nous utiliserons des visuels génériques en attendant.</p>
+    </div>
+
+    <div class="field">
+      <label>Avez-vous un logo ? <span class="optional">(optionnel)</span></label>
+      <div class="choice-group">
+        <div class="choice-item"><input type="radio" name="logo" id="l1" value="Oui, je vais vous l'envoyer"><label for="l1">✅ Oui, je l'envoie</label></div>
+        <div class="choice-item"><input type="radio" name="logo" id="l2" value="Non, pas de logo"><label for="l2">❌ Pas de logo</label></div>
+        <div class="choice-item"><input type="radio" name="logo" id="l3" value="Non, mais j'aimerais en créer un"><label for="l3">🎨 Je souhaite en créer un</label></div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Un site que vous aimez, pour inspiration ? <span class="optional">(optionnel)</span></label>
+      <input type="url" name="inspiration" placeholder="https://www.exemple-restaurant.fr"/>
+      <p class="hint">L'adresse d'un site dont vous aimez le style, pas forcément un restaurant.</p>
+    </div>
+  </div>
+
+  <!-- 6. RÉSEAUX & AVIS -->
+  <div class="form-section">
+    <div class="section-header">
+      <div class="section-num">6</div>
+      <div>
+        <div class="section-title">Réseaux sociaux & avis</div>
+        <div class="section-subtitle">Pour intégrer vos liens et afficher vos avis</div>
+      </div>
+    </div>
+
+    <div class="field-row">
+      <div class="field">
+        <label>Page Instagram <span class="optional">(optionnel)</span></label>
+        <input type="url" name="instagram" placeholder="https://instagram.com/monrestaurant"/>
+      </div>
+      <div class="field">
+        <label>Page Facebook <span class="optional">(optionnel)</span></label>
+        <input type="url" name="facebook" placeholder="https://facebook.com/monrestaurant"/>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Note Google actuelle <span class="optional">(optionnel)</span></label>
+      <div class="field-row">
+        <div class="field" style="margin:0">
+          <input type="text" name="note_google" placeholder="Ex : 4,8 / 5"/>
+        </div>
+        <div class="field" style="margin:0">
+          <input type="number" name="nb_avis" placeholder="Nombre d'avis  Ex : 47" min="0"/>
+        </div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Collez vos meilleurs avis Google ici <span class="optional">(optionnel)</span></label>
+      <textarea name="avis_google" placeholder="Nom : Marie D.&#10;Avis : Excellent accueil, cuisine délicieuse !&#10;&#10;Nom : Jean-Paul M.&#10;Avis : Le meilleur rapport qualité-prix du coin…" style="min-height:110px;"></textarea>
+      <p class="hint">Copiez-collez vos avis depuis Google Maps. On les intègre directement sur le site.</p>
+    </div>
+  </div>
+
+  <!-- 7. NIVEAU DE SATISFACTION SOUHAITÉ -->
+  <div class="form-section">
+    <div class="section-header">
+      <div class="section-num">7</div>
+      <div>
+        <div class="section-title">Vos priorités</div>
+        <div class="section-subtitle">Pour calibrer notre travail</div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>À quel point le design visuel est important pour vous ?</label>
+      <div class="scale-row">
+        <div class="scale-item"><input type="radio" name="importance_design" id="d1" value="1"><label for="d1">1</label></div>
+        <div class="scale-item"><input type="radio" name="importance_design" id="d2" value="2"><label for="d2">2</label></div>
+        <div class="scale-item"><input type="radio" name="importance_design" id="d3" value="3"><label for="d3">3</label></div>
+        <div class="scale-item"><input type="radio" name="importance_design" id="d4" value="4"><label for="d4">4</label></div>
+        <div class="scale-item"><input type="radio" name="importance_design" id="d5" value="5" checked><label for="d5">5</label></div>
+      </div>
+      <div class="scale-labels"><span>Peu important</span><span>Très important</span></div>
+    </div>
+
+    <div class="field">
+      <label>Délai souhaité</label>
+      <div class="choice-group">
+        <div class="choice-item"><input type="radio" name="delai" id="del1" value="Le plus vite possible"><label for="del1">⚡ Le plus vite possible</label></div>
+        <div class="choice-item"><input type="radio" name="delai" id="del2" value="Sous 1 semaine" checked><label for="del2">📅 Sous 1 semaine</label></div>
+        <div class="choice-item"><input type="radio" name="delai" id="del3" value="Sous 2-3 semaines"><label for="del3">🗓️ Sous 2-3 semaines</label></div>
+        <div class="choice-item"><input type="radio" name="delai" id="del4" value="Pas pressé"><label for="del4">😌 Pas pressé</label></div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Remarques ou demandes particulières <span class="optional">(optionnel)</span></label>
+      <textarea name="remarques" placeholder="Tout ce qui pourrait nous aider à créer le site parfait pour vous…"></textarea>
+    </div>
+  </div>
+
+  <!-- HIDDEN FIELD for Netlify (prompt will be injected here) -->
+  <input type="hidden" name="prompt_claude" id="prompt_claude"/>
+  <!-- Netlify required hidden field -->
+  <input type="hidden" name="form-name" value="demande-site-restaurant"/>
+
+  <!-- SUBMIT -->
+  <div class="submit-area">
+    <button type="button" class="submit-btn" onclick="submitForm()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M22 2L11 13M22 2L15 22l-4-9-9-4 20-7z"/></svg>
+      Envoyer ma demande
+    </button>
+    <p class="submit-note">Nous vous recontactons sous 24h · Aucun engagement</p>
+  </div>
+
+  <!-- SUCCESS + PROMPT -->
+  <div class="success-msg" id="successMsg">
+    <div class="success-icon">🎉</div>
+    <h2>Demande envoyée !</h2>
+    <p>Merci ! Voici le prompt à coller dans Claude pour générer votre site.</p>
+
+    <div style="margin-top:2rem;text-align:left;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.6rem;">
+        <span style="font-size:0.75rem;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--accent);">📋 Prompt pour Claude</span>
+        <button onclick="copyPrompt()" id="copyBtn" style="display:inline-flex;align-items:center;gap:0.4rem;background:var(--accent);color:#fff;border:none;padding:0.5rem 1.1rem;border-radius:4px;font-size:0.78rem;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+          Copier le prompt
+        </button>
+      </div>
+      <textarea id="promptOutput" readonly
+        style="width:100%;min-height:280px;padding:1.2rem;background:#f8f5f0;border:1.5px solid var(--border);border-radius:6px;font-family:monospace;font-size:0.78rem;line-height:1.65;color:var(--mid);resize:vertical;outline:none;"></textarea>
+    </div>
+
+    <div style="margin-top:1.5rem;padding:1rem 1.2rem;background:var(--accent-pale);border-radius:6px;font-size:0.82rem;color:var(--accent);line-height:1.6;text-align:left;">
+      <strong>Comment utiliser ce prompt ?</strong><br/>
+      1. Cliquez sur <em>Copier le prompt</em> ci-dessus<br/>
+      2. Ouvrez <strong>claude.ai</strong> dans un nouvel onglet<br/>
+      3. Collez le prompt et envoyez — le site est généré en quelques secondes !
+    </div>
+  </div>
+
+</form>
+</div>
+
+<script>
+  // Progress bar
+  function updateProgress() {
+    const required = document.querySelectorAll('[required]');
+    let filled = 0;
+    required.forEach(el => { if (el.value.trim()) filled++; });
+    const pct = Math.round((filled / required.length) * 100);
+    document.getElementById('progressFill').style.width = pct + '%';
+  }
+  document.querySelectorAll('input, textarea, select').forEach(el => {
+    el.addEventListener('input', updateProgress);
+    el.addEventListener('change', updateProgress);
+  });
+
+  // File names
+  function updateFileNames(input) {
+    const div = document.getElementById('file-names');
+    if (input.files.length > 0) {
+      const names = Array.from(input.files).map(f => f.name).join(', ');
+      div.textContent = `✅ ${input.files.length} fichier(s) sélectionné(s) : ${names}`;
+    } else { div.textContent = ''; }
+  }
+
+  // Collect checked values
+  function getChecked(name) {
+    return Array.from(document.querySelectorAll(`input[name="${name}"]:checked`)).map(el => el.value).join(', ') || 'Non précisé';
+  }
+  function getVal(name) {
+    const el = document.querySelector(`[name="${name}"]`);
+    return el ? (el.value.trim() || 'Non précisé') : 'Non précisé';
+  }
+
+  // Generate prompt
+  function generatePrompt(data) {
+    return `Tu es un expert en création de sites web pour restaurants. Crée-moi un site web complet, professionnel et esthétique en HTML/CSS/JS en un seul fichier, en te basant sur les informations suivantes :
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+📋 INFORMATIONS DU RESTAURANT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🏪 Nom : ${data.nom}
+🍽️ Type de cuisine : ${data.cuisine}
+📍 Adresse : ${data.adresse}
+📞 Téléphone : ${data.tel}
+📧 Email : ${data.email}
+💶 Prix moyen : ${data.prix}
+📅 Ouverture : ${data.annee}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+🎨 STYLE & AMBIANCE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Ambiance souhaitée : ${data.ambiance}
+Palette de couleurs : ${data.couleurs}
+Ce qui rend ce restaurant unique : ${data.unicite}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+📄 CONTENU DU SITE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Sections à inclure : ${data.sections}
+Mode de réservation : ${data.reservation}
+Menu / Carte : ${data.menu}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+🕐 HORAIRES & SERVICES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Horaires : ${data.horaires}
+Groupes / Privatisations : ${data.groupes}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+🌐 RÉSEAUX & AVIS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Instagram : ${data.instagram}
+Facebook : ${data.facebook}
+Note Google : ${data.note} (${data.nb_avis} avis)
+Avis clients à afficher :
+${data.avis}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+⚙️ PRIORITÉS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Importance du design (1-5) : ${data.design}/5
+Délai souhaité : ${data.delai}
+Remarques particulières : ${data.remarques}
+Site d'inspiration : ${data.inspiration}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+📐 INSTRUCTIONS DE CRÉATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+- Crée un site HTML complet en UN SEUL fichier (HTML + CSS + JS intégrés)
+- Design professionnel, soigné, avec une vraie identité visuelle cohérente avec l'ambiance "${data.ambiance}"
+- Utilise des polices Google Fonts adaptées au style (pas Arial, pas Inter)
+- Inclure : navigation fixe, hero pleine page, toutes les sections demandées, footer
+- Le bouton de réservation doit lancer un appel au ${data.tel}
+- Animations légères au scroll (reveal)
+- Site entièrement responsive (mobile/tablette/desktop)
+- Si des avis sont fournis, les afficher dans une section dédiée avec un design soigné
+- Si les horaires sont fournis, les afficher clairement
+- Utilise des placeholders visuels soignés pour les images (pas d'emoji bruts)
+- Intégrer un lien Google Maps vers l'adresse "${data.adresse}"
+- Le site doit être prêt à être publié tel quel
+
+Génère maintenant le code HTML complet du site.`;
+  }
+
+  // Submit
+  function submitForm() {
+    const required = document.querySelectorAll('[required]');
+    let valid = true;
+    required.forEach(el => {
+      el.style.borderColor = '';
+      if (!el.value.trim()) { el.style.borderColor = '#c1440e'; valid = false; }
+    });
+    if (!valid) {
+      alert('Veuillez remplir les champs obligatoires (marqués d\'une *).');
+      document.querySelector('[style*="c1440e"]')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+
+    const data = {
+      nom: getVal('nom_restaurant'),
+      cuisine: getVal('type_cuisine'),
+      adresse: getVal('adresse'),
+      tel: getVal('telephone'),
+      email: getVal('email'),
+      prix: getVal('prix_moyen'),
+      annee: getVal('annee'),
+      ambiance: getChecked('ambiance'),
+      couleurs: getChecked('couleur'),
+      unicite: getVal('unicite'),
+      sections: getChecked('sections'),
+      reservation: getChecked('reservation_mode'),
+      menu: getVal('menu_contenu'),
+      horaires: getVal('horaires'),
+      groupes: getChecked('groupes'),
+      instagram: getVal('instagram'),
+      facebook: getVal('facebook'),
+      note: getVal('note_google'),
+      nb_avis: getVal('nb_avis'),
+      avis: getVal('avis_google'),
+      design: getChecked('importance_design'),
+      delai: getChecked('delai'),
+      remarques: getVal('remarques'),
+      inspiration: getVal('inspiration'),
+    };
+
+    const prompt = generatePrompt(data);
+
+    // Inject into hidden field for Netlify
+    document.getElementById('prompt_claude').value = prompt;
+
+    // Show prompt in UI
+    document.getElementById('promptOutput').value = prompt;
+
+    // Hide form, show success
+    document.getElementById('mainForm').style.display = 'none';
+    document.getElementById('successMsg').style.display = 'block';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    document.getElementById('progressFill').style.width = '100%';
+  }
+
+  // Copy prompt
+  function copyPrompt() {
+    const ta = document.getElementById('promptOutput');
+    ta.select();
+    navigator.clipboard.writeText(ta.value).then(() => {
+      const btn = document.getElementById('copyBtn');
+      btn.textContent = '✅ Copié !';
+      setTimeout(() => {
+        btn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg> Copier le prompt`;
+      }, 2000);
+    });
+  }
+</script>
+</body>
+</html>
